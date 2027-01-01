@@ -1,19 +1,12 @@
-import nc from 'next-connect'
-import dbConnect from '../../../config/dbConnect'
+import { route, withAdmin } from '@/server/http/route.js'
+import { createRoom } from '@/server/services/rooms.js'
 
-import { allRooms, newRoom } from '../../../controllers/roomControllers'
+// Vercel refuses request bodies above 4.5 MB. The form shrinks images before sending them.
+export const config = { api: { bodyParser: { sizeLimit: '4mb' } } }
 
-import onError from '../../../middlewares/errors'
-import { isAuthenticatedUser, authorizeRoles } from '../../../middlewares/auth'
-
-const handler = nc({ onError });
-
-dbConnect();
-
-handler.get(allRooms)
-
-handler
-    .use(isAuthenticatedUser,authorizeRoles("admin"))
-    .post(newRoom)
-
-export default handler;
+export default route({
+  POST: withAdmin(async (req, res, admin) => {
+    const room = await createRoom(req.body, admin.id)
+    res.status(201).json({ id: room.id })
+  }),
+})

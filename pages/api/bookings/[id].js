@@ -1,17 +1,8 @@
-import nc from 'next-connect'
-import dbConnect from '../../../config/dbConnect'
+import { route, withUser } from '@/server/http/route.js'
+import { getBookingFor } from '@/server/services/bookings.js'
 
-import { getBookingDetails } from '../../../controllers/bookingControllers'
-
-import { isAuthenticatedUser } from '../../../middlewares/auth'
-import onError from '../../../middlewares/errors'
-
-const handler = nc({ onError });
-
-dbConnect();
-
-handler
-    .use(isAuthenticatedUser)
-    .get(getBookingDetails)
-
-export default handler;
+export default route({
+  GET: withUser(async (req, res, user) => {
+    res.status(200).json(await getBookingFor(req.query.id, user))
+  }),
+})

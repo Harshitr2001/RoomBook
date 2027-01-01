@@ -1,17 +1,9 @@
-import nc from 'next-connect'
-import dbConnect from '../../../../config/dbConnect'
+import { route, withAdmin } from '@/server/http/route.js'
+import { deleteBooking } from '@/server/services/payments.js'
 
-import { deleteBooking } from '../../../../controllers/bookingControllers'
-
-import onError from '../../../../middlewares/errors'
-import { isAuthenticatedUser, authorizeRoles } from '../../../../middlewares/auth'
-
-const handler = nc({ onError });
-
-dbConnect();
-
-handler
-    .use(isAuthenticatedUser, authorizeRoles('admin'))
-    .delete(deleteBooking)
-
-export default handler;
+export default route({
+  DELETE: withAdmin(async (req, res) => {
+    await deleteBooking(req.query.id)
+    res.status(204).end()
+  }),
+})

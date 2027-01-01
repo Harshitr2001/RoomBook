@@ -1,14 +1,9 @@
-import nc from 'next-connect'
-import dbConnect from '../../../config/dbConnect'
+import { route } from '@/server/http/route.js'
+import { requestPasswordReset } from '@/server/services/accounts.js'
 
-import { forgotPassword } from '../../../controllers/authControllers'
-
-import onError from '../../../middlewares/errors'
-
-const handler = nc({ onError });
-
-dbConnect();
-
-handler.post(forgotPassword)
-
-export default handler;
+export default route({
+  async POST(req, res) {
+    await requestPasswordReset(req.body)
+    res.status(200).json({ message: 'If this email has an account, we have sent it a reset link.' })
+  },
+})

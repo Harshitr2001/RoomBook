@@ -1,27 +1,13 @@
-import nc from 'next-connect'
-import dbConnect from '../../../../config/dbConnect'
+import { route, withAdmin } from '@/server/http/route.js'
+import { deleteUser, updateUser } from '@/server/services/users.js'
 
-import { getUserDetails, updateUser, deleteUser } from '../../../../controllers/authControllers'
-
-import onError from '../../../../middlewares/errors'
-import { isAuthenticatedUser, authorizeRoles } from '../../../../middlewares/auth'
-
-const handler = nc({ onError });
-
-dbConnect();
-
-handler
-    .use(isAuthenticatedUser, authorizeRoles('admin'))
-    .get(getUserDetails)
-
-
-handler
-    .use(isAuthenticatedUser, authorizeRoles('admin'))
-    .put(updateUser)
-
-
-handler
-    .use(isAuthenticatedUser, authorizeRoles('admin'))
-    .delete(deleteUser)
-
-export default handler;
+export default route({
+  PUT: withAdmin(async (req, res, admin) => {
+    await updateUser(req.query.id, req.body, admin)
+    res.status(204).end()
+  }),
+  DELETE: withAdmin(async (req, res, admin) => {
+    await deleteUser(req.query.id, admin)
+    res.status(204).end()
+  }),
+})
