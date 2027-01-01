@@ -1,17 +1,8 @@
-import nc from 'next-connect'
-import dbConnect from '../../../../config/dbConnect'
+import { route, withAdmin } from '@/server/http/route.js'
+import { listUsers } from '@/server/services/users.js'
 
-import { allAdminUsers } from '../../../../controllers/authControllers'
-
-import onError from '../../../../middlewares/errors'
-import { isAuthenticatedUser, authorizeRoles } from '../../../../middlewares/auth'
-
-const handler = nc({ onError });
-
-dbConnect();
-
-handler
-    .use(isAuthenticatedUser, authorizeRoles('admin'))
-    .get(allAdminUsers)
-
-export default handler;
+export default route({
+  GET: withAdmin(async (req, res) => {
+    res.status(200).json(await listUsers())
+  }),
+})

@@ -1,15 +1,9 @@
-import nc from 'next-connect'
-import dbConnect from '../../../../config/dbConnect'
+import { route } from '@/server/http/route.js'
+import { verifyEmail } from '@/server/services/accounts.js'
 
-import { verifyUser } from '../../../../controllers/authControllers'
-
-import onError from '../../../../middlewares/errors'
-
-const handler = nc({ onError });
-
-dbConnect();
-
-handler.post(verifyUser);
-
-
-export default handler;
+export default route({
+  async POST(req, res) {
+    await verifyEmail(req.query.token)
+    res.status(200).json({ message: 'Your email is confirmed. You can log in now.' })
+  },
+})

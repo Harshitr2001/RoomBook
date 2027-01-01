@@ -1,34 +1,34 @@
-import React from 'react'
-import { getSession } from 'next-auth/client'
+import { useRouter } from 'next/router'
+import { toast } from 'react-toastify'
 
-import UpdateRoom from '../../../components/admin/UpdateRoom'
-import Layout from '../../../components/layout/Layout'
+import RoomForm from '@/components/admin/RoomForm'
+import Layout from '@/components/layout/Layout'
+import { protectedPage } from '@/server/http/page.js'
+import { getRoom } from '@/server/services/rooms.js'
+import { getErrorMessage, useUpdateRoomMutation } from '@/store/api'
 
-const UpdateRoomPage = () => {
-    return (
-        <Layout title='Update Room'>
-            <UpdateRoom />
-        </Layout>
-    )
+export default function EditRoomPage({ room }) {
+  const router = useRouter()
+  const [updateRoom, { isLoading }] = useUpdateRoomMutation()
+
+  const save = async (changes) => {
+    try {
+      await updateRoom({ id: room._id, ...changes }).unwrap()
+      toast.success('Room saved')
+      router.push('/admin/rooms')
+    } catch (error) {
+      toast.error(getErrorMessage(error))
+    }
+  }
+
+  return (
+    <Layout title={`Edit ${room.name}`}>
+      <RoomForm room={room} title="Edit room" submitText="Save room" loading={isLoading} onSave={save} />
+    </Layout>
+  )
 }
 
-export async function getServerSideProps(context) {
-
-    const session = await getSession({ req: context.req })
-
-    if (!session || session.user.role !== 'admin') {
-        return {
-            redirect: {
-                destination: '/login',
-                permanent: false
-            }
-        }
-    }
-
-    return {
-        props: {}
-    }
-
-}
-
-export default UpdateRoomPage
+export const getServerSideProps = protectedPage({
+  admin: true,
+  getProps: async ({ params }) => ({ room: await getRoom(params.id) }),
+})

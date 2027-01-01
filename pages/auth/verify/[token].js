@@ -1,64 +1,35 @@
-import React, { useState,useEffect } from 'react'
 import { useRouter } from 'next/router'
 import { toast } from 'react-toastify'
-import ButtonLoader from '../../../components/layout/ButtonLoader'
-import { clearErrors, verifyUser } from '../../../redux/actions/userActions'
-import {useSelector,useDispatch} from 'react-redux'
-import Layout from '../../../components/layout/Layout'
 
-const Verify = () => {
+import Layout from '@/components/layout/Layout'
+import FormCard from '@/components/ui/FormCard'
+import SubmitButton from '@/components/ui/SubmitButton'
+import { getErrorMessage, useVerifyEmailMutation } from '@/store/api'
 
-    const { success,error } = useSelector((state) => state.userVerifyReducer);
-    const [loading, setLoading] = useState(false);
+/** A button instead of automatic confirmation, because mail scanners open links too. */
+export default function VerifyEmailPage() {
+  const router = useRouter()
+  const [verifyEmail, { isLoading }] = useVerifyEmailMutation()
 
-    const dispatch = useDispatch();
-
-    const router = useRouter();
-    console.log(router.query.token);
-
-    const submitHandler = async (e) => {
-       
-        e.preventDefault();
-        setLoading(true);
-        dispatch(verifyUser(router.query.token)); 
-        
+  const handleSubmit = async () => {
+    try {
+      const { message } = await verifyEmail(router.query.token).unwrap()
+      toast.success(message)
+      router.push('/login')
+    } catch (error) {
+      toast.error(getErrorMessage(error))
     }
+  }
 
-    useEffect(() => {
-        if (success) {
-            toast.success("Account Verified Successfully");
-            router.push(`/login`);
-        }
-        if (error) {
-            console.log(error);
-            toast.error(error);
-             setLoading(false);
-        }
-          dispatch(clearErrors());  
-    },[success,dispatch,error]);
-
-
-    return (
-        <Layout title='User Verify'>
-        <div className="container container-fluid">
-            <div className="row wrapper">
-                <div className="col-10 col-lg-5">
-                    <form className="shadow-lg" onSubmit={submitHandler}>
-                        <h1 className="mb-3">Verify Email</h1>
-                        <button
-                            id="login_button"
-                            type="submit"
-                            className="btn btn-block py-3"
-                            disabled={loading ? true : false}
-                        >
-                            {loading ? <ButtonLoader />: 'Verify'}
-                        </button>
-                    </form>
-                </div>
-            </div>
-            </div>
-            </Layout>
-    )
+  return (
+    <Layout title="Confirm your email">
+      <FormCard title="Confirm your email" onSubmit={handleSubmit}>
+        <p>One click and your email address is confirmed.</p>
+        <SubmitButton loading={isLoading}>Confirm email</SubmitButton>
+      </FormCard>
+    </Layout>
+  )
 }
 
-export default Verify
+// Rendered on the server so the token is known from the start.
+export const getServerSideProps = () => ({ props: {} })

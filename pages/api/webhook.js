@@ -1,20 +1,14 @@
-import nc from 'next-connect'
-import dbConnect from '../../config/dbConnect'
+import { buffer } from 'node:stream/consumers'
 
-import { webhookCheckout } from '../../controllers/paymentControllers'
+import { route } from '@/server/http/route.js'
+import { handleStripeEvent } from '@/server/services/payments.js'
 
-import onError from '../../middlewares/errors'
+// Stripe signs the raw body, so it must not be parsed first.
+export const config = { api: { bodyParser: false } }
 
-const handler = nc({ onError });
-
-dbConnect();
-
-export const config = {
-    api: {
-        bodyParser: false,
-    }
-}
-
-handler.post(webhookCheckout)
-
-export default handler;
+export default route({
+  async POST(req, res) {
+    await handleStripeEvent(await buffer(req), req.headers['stripe-signature'])
+    res.status(200).json({ received: true })
+  },
+})

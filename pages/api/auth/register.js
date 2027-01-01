@@ -1,15 +1,11 @@
-import nc from 'next-connect'
-import dbConnect from '../../../config/dbConnect'
+import { route } from '@/server/http/route.js'
+import { registerUser } from '@/server/services/accounts.js'
 
-import { registerUser } from '../../../controllers/authControllers'
+export const config = { api: { bodyParser: { sizeLimit: '3mb' } } }
 
-import onError from '../../../middlewares/errors'
-
-const handler = nc({ onError });
-
-dbConnect();
-
-handler.post(registerUser);
-
-
-export default handler;
+export default route({
+  async POST(req, res) {
+    await registerUser(req.body)
+    res.status(201).json({ message: 'Account created. Open the link in your email to confirm it.' })
+  },
+})

@@ -1,25 +1,32 @@
-module.exports = {
-    env: {
-        DB_LOCAL_URI: '',
-        DB_URI: 'mongodb+srv://harshit:harshit@cluster0.yosph.mongodb.net/myFirstDatabase?retryWrites=true&w=majority',
+import { getEnv } from './server/env.js'
 
-        STRIPE_API_KEY: 'pk_test_51JkRMBSBeKl8WkWItc8FO9xH1JR2dr1OirUaA8ddTg8BQGOsJoTs2Ahmw6byL88bvCbhr8rbbXIeEaZCzYXFhc0H00voNs1HVP',
-        STRIPE_SECRET_KEY: 'sk_test_51JkRMBSBeKl8WkWIrw6Wotx7pUEzTwK8xnWMvMNDUYFlFuZLko8yq8YO4RnSndU6bnj1e4CuuFVS0HBtLfwLNAz600vASp5kgi',
+// On Vercel, fail the production build when settings are missing. The site then
+// stays on the previous deployment instead of switching to a broken one.
+if (process.env.VERCEL_ENV === 'production') getEnv()
 
-        STRIPE_WEBHOOK_SECRET: 'whsec_3yHqem56XByFf4oE2xhVB8KYOzNOZ7kC',
-        CLOUDINARY_CLOUD_NAME: 'harshit111',
-        CLOUDINARY_API_KEY: '872437891895558',
-        CLOUDINARY_API_SECRET: 'N9l0hKaYJECvTShq2YejDvAmsEM',
+const securityHeaders = [
+  { key: 'X-Content-Type-Options', value: 'nosniff' },
+  { key: 'X-Frame-Options', value: 'DENY' },
+  { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+]
 
-        SMTP_HOST: "",
-        SMTP_PORT: "",
-        SMTP_USER: "harshitrathi200105@gmail.com",
-        SMTP_PASSWORD: "axljlumdzynyxtcy",
-        SMTP_FROM_EMAIL: "harshitrathi200105@gmail.com",
-        SMTP_FROM_NAME: "Harshit Rathi",
-        NEXTAUTH_URL: "https://roombook.vercel.app/",
-    },
-    images: {
-        domains: ['res.cloudinary.com'],
-    },
+/** @type {import('next').NextConfig} */
+const nextConfig = {
+  // Stop the dev server from writing an AGENTS.md file into the project.
+  agentRules: false,
+  experimental: { agentUpgrade: false },
+  poweredByHeader: false,
+  reactStrictMode: true,
+  images: {
+    remotePatterns: [{ protocol: 'https', hostname: 'res.cloudinary.com' }],
+  },
+  async headers() {
+    // Next.js sets its own headers on its build files.
+    return [{ source: '/((?!_next/).*)', headers: securityHeaders }]
+  },
+  async redirects() {
+    return [{ source: '/search', destination: '/', permanent: true }]
+  },
 }
+
+export default nextConfig

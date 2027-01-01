@@ -1,10 +1,22 @@
-import '../styles/globals.css'
+import 'bootstrap/dist/css/bootstrap.min.css'
+import 'react-datepicker/dist/react-datepicker.css'
+import '@/styles/globals.css'
 
-import { wrapper } from '../redux/store'
+import { SessionProvider } from 'next-auth/react'
+import { useState } from 'react'
+import { Provider } from 'react-redux'
+import { ToastContainer } from 'react-toastify'
 
-function MyApp({ Component, pageProps }) {
+import { createStore } from '@/store'
 
-  return <Component {...pageProps} />
+export default function App({ Component, pageProps }) {
+  const [store] = useState(createStore)
+  return (
+    <SessionProvider>
+      <Provider store={store}>
+        <Component {...pageProps} />
+        <ToastContainer position="top-right" autoClose={4000} />
+      </Provider>
+    </SessionProvider>
+  )
 }
-
-export default wrapper.withRedux(MyApp);
