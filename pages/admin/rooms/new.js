@@ -1,34 +1,30 @@
-import React from 'react'
-import { getSession } from 'next-auth/client'
+import { useRouter } from 'next/router'
+import { toast } from 'react-toastify'
 
-import NewRoom from '../../../components/admin/NewRoom'
-import Layout from '../../../components/layout/Layout'
+import RoomForm from '@/components/admin/RoomForm'
+import Layout from '@/components/layout/Layout'
+import { protectedPage } from '@/server/http/page.js'
+import { getErrorMessage, useCreateRoomMutation } from '@/store/api'
 
-const NewRoomPage = () => {
-    return (
-        <Layout title='New Room'>
-            <NewRoom />
-        </Layout>
-    )
+export default function NewRoomPage() {
+  const router = useRouter()
+  const [createRoom, { isLoading }] = useCreateRoomMutation()
+
+  const save = async (room) => {
+    try {
+      await createRoom(room).unwrap()
+      toast.success('Room added')
+      router.push('/admin/rooms')
+    } catch (error) {
+      toast.error(getErrorMessage(error))
+    }
+  }
+
+  return (
+    <Layout title="Add a room">
+      <RoomForm title="Add a room" submitText="Add room" loading={isLoading} onSave={save} />
+    </Layout>
+  )
 }
 
-export async function getServerSideProps(context) {
-
-    const session = await getSession({ req: context.req })
-
-    if (!session || session.user.role !== 'admin') {
-        return {
-            redirect: {
-                destination: '/login',
-                permanent: false
-            }
-        }
-    }
-
-    return {
-        props: {}
-    }
-
-}
-
-export default NewRoomPage
+export const getServerSideProps = protectedPage({ admin: true })
