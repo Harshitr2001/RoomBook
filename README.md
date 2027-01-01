@@ -109,7 +109,8 @@ Without the optional keys, the app uses local replacements:
 | Cloudinary | Images are saved in `public/uploads` |
 | Email | The message, with its link, is printed in the terminal |
 
-These only exist in local use. In production the app refuses to start until every service is configured.
+These only exist in local use. In production every page answers with an error until all services are configured,
+and the missing names are in the server log.
 
 ## Environment variables
 
@@ -123,7 +124,7 @@ These only exist in local use. In production the app refuses to start until ever
 | `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM_EMAIL` | Production | Email login and sender |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_FROM_NAME` | Optional | Default to Gmail on port 465 and "Room Book" |
 
-None of these reach the browser. The app stops at startup and names the variable when one is missing or wrong.
+None of these reach the browser. They are checked when the server starts, and the log names each one that is missing or wrong.
 
 ### Stripe webhook
 
